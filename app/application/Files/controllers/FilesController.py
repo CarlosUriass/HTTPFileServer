@@ -16,3 +16,7 @@ class FilesController:
     async def download(self, file: str, username: str):
         user_dir = self.service.ensure_user_dir(username)
         return self.service.download_file(file, user_dir)
+    
+    async def listFiles(self, username: str):
+        user_dir = self.service.ensure_user_dir(username)
+        return self.service.list_archives(user_dir)

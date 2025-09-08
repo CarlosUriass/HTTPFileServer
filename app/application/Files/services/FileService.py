@@ -31,3 +31,10 @@ class FileService:
         if os.path.exists(file_path):
             return FileResponse(path=file_path, filename=filename, media_type="application/octet-stream")
         return {"filename": filename, "status": "not found"}
+
+    def list_archives(self, user_dir: str):
+        return(
+            {
+                "files": os.listdir(user_dir) 
+            }
+        ) 

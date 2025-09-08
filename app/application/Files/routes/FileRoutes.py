@@ -18,3 +18,7 @@ async def delete_file(file: str, username: str = Depends(get_current_user)):
 @router.get("/download/{file_name}")
 async def download_file(file_name: str, username: str = Depends(get_current_user)):
     return await files_controller.download(file_name, username)
+
+@router.get("/list")
+async def listFiles(username: str = Depends(get_current_user)):
+    return await files_controller.listFiles(username)
