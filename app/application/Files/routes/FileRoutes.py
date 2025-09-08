@@ -26,3 +26,7 @@ async def listFiles(username: str = Depends(get_current_user)):
 @router.get("/list/{extention}")
 async def listFiles(extention:str, username: str = Depends(get_current_user)):
     return await files_controller.listFiles(username, extention)
+
+@router.delete("/delete/{file_name}")
+async def delete_file(file_name: str, username: str = Depends(get_current_user)):
+    return await files_controller.delete(file_name, username)

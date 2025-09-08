@@ -52,3 +52,11 @@ class FileService:
                 "files": files
             }
         )
+    
+    def remove_file(self, user_dir: str, filename: str):
+
+        file_path = os.path.join(user_dir, filename)
+
+        os.remove(file_path)
+
+        return
