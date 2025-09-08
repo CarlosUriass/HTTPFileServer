@@ -22,3 +22,7 @@ async def download_file(file_name: str, username: str = Depends(get_current_user
 @router.get("/list")
 async def listFiles(username: str = Depends(get_current_user)):
     return await files_controller.listFiles(username)
+
+@router.get("/list/{extention}")
+async def listFiles(extention:str, username: str = Depends(get_current_user)):
+    return await files_controller.listFiles(username, extention)

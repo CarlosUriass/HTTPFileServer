@@ -20,3 +20,7 @@ class FilesController:
     async def listFiles(self, username: str):
         user_dir = self.service.ensure_user_dir(username)
         return self.service.list_archives(user_dir)
+
+    async def listFiles(self, username: str, extention: str):
+        user_dir = self.service.ensure_user_dir(username)
+        return self.service.list_archives(user_dir, extention)

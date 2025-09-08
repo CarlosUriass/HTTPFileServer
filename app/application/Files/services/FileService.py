@@ -37,4 +37,18 @@ class FileService:
             {
                 "files": os.listdir(user_dir) 
             }
-        ) 
+        )
+     
+    def list_archives(self, user_dir: str, extention:str):
+
+        files = []
+
+        for file in os.listdir(user_dir):
+            if file.endswith(extention):
+                files.append(file)
+
+        return(
+            {
+                "files": files
+            }
+        )
