@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.container import Container
 from app.application.Files.routes.FileRoutes import router as files_router
+from app.application.Users.routes.UserRoutes import router as users_router
 
 app = FastAPI(title="HTTP FILE SERVER")
 
@@ -19,3 +20,4 @@ app.add_middleware(
 
 # -- Incluir router --
 app.include_router(files_router, prefix="/files", tags=["Files"])
+app.include_router(users_router, prefix="/users", tags=["Users"])
