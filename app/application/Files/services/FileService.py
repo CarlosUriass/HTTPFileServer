@@ -59,3 +59,11 @@ class FileService:
         folder_path = os.path.join(user_dir, folder_name)
         os.makedirs(folder_path, exist_ok=True)
         return {"folder_name": folder_name, "status": "created"}
+    
+    def list_folders(self, user_dir: str, base_color: str = "blue"):
+        folders = []
+        for item in os.listdir(user_dir):
+            folder_path = os.path.join(user_dir, item)
+            if os.path.isdir(folder_path):
+                folders.append({"name": item, "color": base_color})
+        return folders

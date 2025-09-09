@@ -28,3 +28,7 @@ class FilesController:
     async def createFolder(self, username: str, folder_name: str):
         user_dir = self.service.ensure_user_dir(username)
         return self.service.create_folder(user_dir, folder_name)
+    
+    async def listFolders(self, username: str):
+        user_dir = self.service.ensure_user_dir(username)
+        return self.service.list_folders(user_dir)

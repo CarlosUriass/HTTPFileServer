@@ -30,3 +30,7 @@ async def delete_file(file_name: str, username: str = Depends(get_current_user))
 @router.post("/folder/{folder_name}")
 async def create_folder(folder_name: str, username: str = Depends(get_current_user)):
     return await files_controller.createFolder(username, folder_name)
+
+@router.get("/folders/list")
+async def get_folders(username: str = Depends(get_current_user)):
+    return await files_controller.listFolders(username)
