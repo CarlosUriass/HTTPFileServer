@@ -19,12 +19,6 @@ class FileService:
             shutil.copyfileobj(file.file, buffer)
         return {"filename": file.filename, "status": "uploaded"}
 
-    def delete_file(self, filename: str, user_dir: str):
-        file_path = os.path.join(user_dir, filename)
-        if os.path.exists(file_path):
-            os.remove(file_path)
-            return {"filename": filename, "status": "deleted"}
-        return {"filename": filename, "status": "not found"}
 
     def download_file(self, filename: str, user_dir: str):
         file_path = os.path.join(user_dir, filename)
