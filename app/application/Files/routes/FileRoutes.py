@@ -16,7 +16,6 @@ async def list_files_and_folders(
     """Endpoint unificado para listar archivos Y carpetas."""
     files = await files_controller.listFiles(username, request.path)
     folders = await files_controller.listFolders(username, request.path)
-    # Devolvemos un objeto con ambas listas
     return {"files": files["files"], "folders": folders}
 
 @router.post("/upload")
@@ -35,7 +34,7 @@ async def download_file(
 ):
     return await files_controller.download(filename, username, path)
 
-@router.post("/delete") # Cambiado a POST para recibir body
+@router.post("/delete") 
 async def delete_file(
     request: schemas.DeleteFileRequest,
     username: str = Depends(get_current_user)
@@ -63,6 +62,3 @@ async def delete_folder(
     username: str = Depends(get_current_user)
 ):
     return await files_controller.deleteFolder(username, request.folder_name, request.path)
-
-# NOTA: Necesitarás añadir el método `deleteFolder` a tu controller y service.
-# Te lo añado abajo.
