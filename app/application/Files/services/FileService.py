@@ -54,3 +54,8 @@ class FileService:
         os.remove(file_path)
 
         return
+    
+    def create_folder(self, user_dir: str, folder_name: str):
+        folder_path = os.path.join(user_dir, folder_name)
+        os.makedirs(folder_path, exist_ok=True)
+        return {"folder_name": folder_name, "status": "created"}

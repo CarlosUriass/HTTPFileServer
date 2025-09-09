@@ -24,3 +24,7 @@ class FilesController:
     async def removeFile(self, username: str, file: str):
         user_dir = self.service.ensure_user_dir(username)
         return self.service.delete_file(user_dir)
+    
+    async def createFolder(self, username: str, folder_name: str):
+        user_dir = self.service.ensure_user_dir(username)
+        return self.service.create_folder(user_dir, folder_name)
