@@ -1,5 +1,7 @@
-from fastapi import UploadFile
+from fastapi import HTTPException, Path, UploadFile
+from fastapi.responses import FileResponse
 from app.application.Files.services.FileService import FileService
+from pathlib import Path
 
 class FilesController:
     def __init__(self, service: FileService):
@@ -12,7 +14,17 @@ class FilesController:
 
     async def download(self, filename: str, username: str, path: str = ""):
         user_dir = self.service.ensure_user_dir(username, path)
-        return self.service.download_file(filename, user_dir)
+
+        file_path = Path(user_dir) / filename
+
+        if not file_path.exists() or not file_path.is_file():
+            raise HTTPException(status_code=404, detail="Archivo no encontrado")
+
+        return FileResponse(
+            path=str(file_path),
+            media_type="application/octet-stream",
+            filename=filename
+        )
 
     async def listFiles(self, username: str, path: str = "", extension: str = None):
         user_dir = self.service.ensure_user_dir(username, path)

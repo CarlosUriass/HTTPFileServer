@@ -1,4 +1,4 @@
-from fastapi import APIRouter, UploadFile, File, Depends, Form
+from fastapi import APIRouter, Query, UploadFile, File, Depends, Form
 from app.core.container import Container
 from app.core.security import get_current_user
 from app.application.Files.DTOs import schemas
@@ -26,10 +26,10 @@ async def upload_file(
 ):
     return await files_controller.upload(file, username, path)
 
-@router.get("/download/{filename}")
-async def download_file(
-    filename: str, 
-    path: str,
+@router.get("/download/{filename}") 
+async def download_file_get(
+    filename: str,
+    path: str = Query(""), 
     username: str = Depends(get_current_user)
 ):
     return await files_controller.download(filename, username, path)
