@@ -1,113 +1,121 @@
-# 📂 FastAPI HTTP FILE SERVER
+# 🚀 HTTPFileServer
 
-![Python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python)
-![FastAPI](https://img.shields.io/badge/FastAPI-0.95+-009688?logo=fastapi)
-![License](https://img.shields.io/badge/License-MIT-green)
-![Status](https://img.shields.io/badge/Status-Active-success)
+<div align="center">
 
-Un **servidor HTTP de archivos** ligero y rápido construido con **FastAPI**, pensado para funcionar en un **entorno de red local (LAN)**.  
-Permite:
+![HTTPFileServer Logo](https://img.shields.io/badge/📁-HTTPFileServer-blue?style=for-the-badge&logoColor=white)
 
-- 📤 **Subir archivos** (`upload`)
-- 🗑️ **Eliminar archivos** (`delete`)
-- 📥 **Descargar archivos** (`download`)
+**Sistema de gestión de archivos con estructura de carpetas jerárquica**
 
-Ideal para compartir documentos, proyectos o recursos dentro de una misma red doméstica, oficina o laboratorio.
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.95+-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-13%2B-336791?style=for-the-badge&logo=postgresql&logoColor=white)](https://postgresql.org)
+[![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-2.0+-red?style=for-the-badge&logo=sqlalchemy&logoColor=white)](https://sqlalchemy.org)
 
----
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
+[![Version](https://img.shields.io/badge/Version-v1.0.0-blue?style=for-the-badge)](https://github.com/CarlosUriass/HTTPFileServer/releases)
 
-## 🚀 Endpoints disponibles
+**Un servidor de archivos HTTP moderno construido con FastAPI y PostgreSQL**
 
-### 🔹 1. Subir archivo
-
-**POST** `/files/upload`
-
-- **Body (form-data):**
-  - `file`: archivo a subir.
-
-#### Ejemplo `curl`:
-
-```bash
-curl -X POST "http://<IP_SERVIDOR>:8000/files/upload" \
-  -F "file=@ejemplo.pdf"
-```
+</div>
 
 ---
 
-### 🔹 2. Eliminar archivo
+## 🎯 ¿Qué hace HTTPFileServer?
 
-**DELETE** `/files/delete/{filename}`
+HTTPFileServer es un **sistema de gestión de archivos** que te permite organizar, subir y administrar archivos a través de una **estructura de carpetas jerárquica**, similar a como organizas archivos en tu computadora, pero accesible desde cualquier dispositivo en tu red.
 
-- **Path Param:**
+### ✨ Características Principales
 
-  - `filename`: nombre del archivo a eliminar.
+🔹 **Subida de archivos con estructura completa**  
+Puedes subir un archivo especificando su ruta completa como `mis-proyectos/web-app/docs/archivo.pdf` y el sistema creará automáticamente toda la estructura de carpetas.
 
-#### Ejemplo `curl`:
+🔹 **Organización por carpetas**  
+Crea, renombra y elimina carpetas para mantener tus archivos organizados. Cada carpeta puede tener un color personalizado para mejor visualización.
 
-```bash
-curl -X DELETE "http://<IP_SERVIDOR>:8000/files/delete/ejemplo.pdf"
-```
+🔹 **Gestión completa de archivos**
 
----
+- Subir archivos individuales
+- Renombrar archivos existentes
+- Eliminar archivos cuando ya no los necesites
+- Descargar archivos desde cualquier dispositivo
 
-### 🔹 3. Descargar archivo
+🔹 **Estructura jerárquica ilimitada**  
+Puedes crear carpetas dentro de carpetas sin límite de profundidad, como `proyecto/frontend/src/components/buttons/`.
 
-**GET** `/files/download/{filename}`
-
-- **Path Param:**
-
-  - `filename`: nombre del archivo a descargar.
-
-#### Ejemplo `curl` (guardar con el mismo nombre):
-
-```bash
-curl -O "http://<IP_SERVIDOR>:8000/files/download/ejemplo.pdf"
-```
-
-#### Ejemplo `curl` (guardar con nombre distinto):
-
-```bash
-curl -o mi_descarga.pdf "http://<IP_SERVIDOR>:8000/files/download/ejemplo.pdf"
-```
+🔹 **Usuarios separados**  
+Cada usuario tiene su propio espacio de archivos completamente aislado y seguro.
 
 ---
 
-## ⚙️ Instalación y ejecución
+## 📁 Funcionalidades Disponibles
 
-1. Clonar el repositorio:
+### Gestión de Archivos
 
-   ```bash
-   git clone https://github.com/CarlosUriass/HTTPFileServer.git
-   cd HTTPFileServer
-   ```
+| Función               | Descripción                                                    |
+| --------------------- | -------------------------------------------------------------- |
+| **Subir archivo**     | Sube archivos a la carpeta raíz o especifica una ruta completa |
+| **Subir con ruta**    | Crea automáticamente la estructura de carpetas al subir        |
+| **Descargar archivo** | Descarga cualquier archivo de tu colección                     |
+| **Renombrar archivo** | Cambia el nombre de archivos existentes                        |
+| **Eliminar archivo**  | Remueve archivos de forma segura                               |
+| **Listar archivos**   | Ve todos tus archivos con información detallada                |
 
-2. Crear entorno virtual e instalar dependencias:
+### Gestión de Carpetas
 
-   ```bash
-   python -m venv venv
-   source venv/bin/activate   # Linux/Mac
-   venv\Scripts\activate      # Windows
-   pip install -r requirements.txt
-   ```
+| Función               | Descripción                                   |
+| --------------------- | --------------------------------------------- |
+| **Crear carpeta**     | Crea nuevas carpetas con color personalizable |
+| **Renombrar carpeta** | Cambia el nombre de carpetas existentes       |
+| **Eliminar carpeta**  | Remueve carpetas y todo su contenido          |
 
-3. Ejecutar el servidor en la red local:
+### Gestión de Usuarios
 
-   ```bash
-   uvicorn main:app --reload --host 0.0.0.0 --port 8000
-   ```
-
-   > ⚠️ Con `--host 0.0.0.0`, el servidor será accesible desde cualquier dispositivo conectado a la misma red LAN.
-   > Usa la **IP local de tu máquina** en los clientes, por ejemplo:
-   > `http://192.168.1.100:8000`
-
----
-
-## 🧑‍💻 Autor
-
-Desarrollado por **Carlos Urias** ✨
+| Función              | Descripción                              |
+| -------------------- | ---------------------------------------- |
+| **Registro**         | Crea una cuenta nueva en el sistema      |
+| **Inicio de sesión** | Accede a tu espacio personal de archivos |
+| **Autenticación**    | Sistema seguro con tokens JWT            |
 
 ---
 
-## 📜 Licencia
+## 🌟 Casos de Uso
 
-Este proyecto está bajo licencia [MIT](LICENSE).
+### 📚 **Para Estudiantes**
+
+- Organiza tus materias: `universidad/matematicas/examenes/`
+- Sube tareas y proyectos desde cualquier dispositivo
+- Comparte archivos fácilmente con compañeros
+
+### 💼 **Para Profesionales**
+
+- Gestiona documentos por proyecto: `clientes/empresa-abc/contratos/`
+- Accede a tus archivos desde la oficina o casa
+- Mantén versiones organizadas de documentos importantes
+
+### 🏠 **Para Uso Personal**
+
+- Organiza fotos familiares: `fotos/2025/vacaciones/`
+- Guarda documentos importantes: `documentos/impuestos/2025/`
+- Comparte archivos entre dispositivos de la familia
+
+### 👨‍💻 **Para Desarrolladores**
+
+- Organiza proyectos: `proyectos/mi-app/documentacion/`
+- Almacena recursos y assets
+- Mantén backups de configuraciones
+
+---
+
+## 🔒 Seguridad
+
+- **Aislamiento de usuarios**: Cada usuario solo ve y accede a sus propios archivos
+- **Autenticación segura**: Sistema de login con tokens JWT
+- **Protección de rutas**: Previene accesos no autorizados con validación de paths
+
+---
+
+<div align="center">
+
+**Hecho con ❤️ por [Carlos Urias](https://github.com/CarlosUriass)**
+
+</div>
