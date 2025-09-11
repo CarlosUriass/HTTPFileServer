@@ -86,50 +86,53 @@ DATABASE_URL=postgresql://usuario:password@localhost:5432/httpfileserver
 ### Descripción de Tablas
 
 #### 👤 USERS
+
 Almacena información de usuarios del sistema con autenticación.
 
-| Campo | Tipo | Descripción |
-|-------|------|-------------|
-| `user_id` | SERIAL PK | Identificador único del usuario |
-| `username` | VARCHAR(255) UNIQUE | Nombre de usuario único |
-| `email` | VARCHAR(255) UNIQUE | Email único del usuario |
-| `password` | VARCHAR | Contraseña encriptada con bcrypt |
-| `last_login` | TIMESTAMP | Última fecha de acceso |
-| `created_at` | TIMESTAMP | Fecha de registro |
+| Campo        | Tipo                | Descripción                      |
+| ------------ | ------------------- | -------------------------------- |
+| `user_id`    | SERIAL PK           | Identificador único del usuario  |
+| `username`   | VARCHAR(255) UNIQUE | Nombre de usuario único          |
+| `email`      | VARCHAR(255) UNIQUE | Email único del usuario          |
+| `password`   | VARCHAR             | Contraseña encriptada con bcrypt |
+| `last_login` | TIMESTAMP           | Última fecha de acceso           |
+| `created_at` | TIMESTAMP           | Fecha de registro                |
 
 #### 📁 FOLDERS
+
 Gestiona la jerarquía de carpetas con estructura de árbol.
 
-| Campo | Tipo | Descripción |
-|-------|------|-------------|
-| `folder_id` | SERIAL PK | Identificador único de la carpeta |
-| `user_id` | INTEGER FK | Referencia al usuario propietario |
-| `parent_folder_id` | INTEGER FK | Carpeta padre (NULL = raíz) |
-| `name` | VARCHAR(255) | Nombre de la carpeta |
-| `full_path` | TEXT | Ruta completa para búsquedas |
-| `color` | VARCHAR(20) | Color para la interfaz |
-| `created_at` | TIMESTAMP | Fecha de creación |
-| `last_modified` | TIMESTAMP | Última modificación |
-| `active` | BOOLEAN | Estado activo (soft delete) |
+| Campo              | Tipo         | Descripción                       |
+| ------------------ | ------------ | --------------------------------- |
+| `folder_id`        | SERIAL PK    | Identificador único de la carpeta |
+| `user_id`          | INTEGER FK   | Referencia al usuario propietario |
+| `parent_folder_id` | INTEGER FK   | Carpeta padre (NULL = raíz)       |
+| `name`             | VARCHAR(255) | Nombre de la carpeta              |
+| `full_path`        | TEXT         | Ruta completa para búsquedas      |
+| `color`            | VARCHAR(20)  | Color para la interfaz            |
+| `created_at`       | TIMESTAMP    | Fecha de creación                 |
+| `last_modified`    | TIMESTAMP    | Última modificación               |
+| `active`           | BOOLEAN      | Estado activo (soft delete)       |
 
 #### 📄 FILES
+
 Almacena metadatos completos de archivos.
 
-| Campo | Tipo | Descripción |
-|-------|------|-------------|
-| `file_id` | SERIAL PK | Identificador único del archivo |
-| `user_id` | INTEGER FK | Referencia al usuario propietario |
-| `folder_id` | INTEGER FK | Carpeta contenedora (NULL = raíz) |
-| `name` | VARCHAR(255) | Nombre final del archivo |
-| `original_name` | VARCHAR(255) | Nombre original al subir |
-| `full_path` | TEXT | Ruta completa en el servidor |
-| `relative_path` | TEXT | Ruta relativa del usuario |
-| `extension` | VARCHAR(10) | Extensión del archivo |
-| `size_bytes` | BIGINT | Tamaño en bytes |
-| `mime_type` | VARCHAR(100) | Tipo MIME del archivo |
-| `created_at` | TIMESTAMP | Fecha de subida |
-| `last_modified` | TIMESTAMP | Última modificación |
-| `active` | BOOLEAN | Estado activo (soft delete) |
+| Campo           | Tipo         | Descripción                       |
+| --------------- | ------------ | --------------------------------- |
+| `file_id`       | SERIAL PK    | Identificador único del archivo   |
+| `user_id`       | INTEGER FK   | Referencia al usuario propietario |
+| `folder_id`     | INTEGER FK   | Carpeta contenedora (NULL = raíz) |
+| `name`          | VARCHAR(255) | Nombre final del archivo          |
+| `original_name` | VARCHAR(255) | Nombre original al subir          |
+| `full_path`     | TEXT         | Ruta completa en el servidor      |
+| `relative_path` | TEXT         | Ruta relativa del usuario         |
+| `extension`     | VARCHAR(10)  | Extensión del archivo             |
+| `size_bytes`    | BIGINT       | Tamaño en bytes                   |
+| `mime_type`     | VARCHAR(100) | Tipo MIME del archivo             |
+| `created_at`    | TIMESTAMP    | Fecha de subida                   |
+| `last_modified` | TIMESTAMP    | Última modificación               |
+| `active`        | BOOLEAN      | Estado activo (soft delete)       |
 
 ## 🛠️ Herramientas de Migración
 
@@ -143,6 +146,7 @@ python scripts/unified_migration.py
 ```
 
 **Funcionalidades**:
+
 - ✅ Detección automática de BD nueva vs existente
 - ✅ Migración incremental de esquemas existentes
 - ✅ Creación completa para BD nuevas
@@ -169,20 +173,13 @@ python scripts/database_validator.py --validate --backup --repair --report
 ```
 
 **Funcionalidades**:
+
 - ✅ Validación de estructura de tablas
 - ✅ Verificación de integridad referencial
 - ✅ Análisis de rendimiento con sugerencias
 - ✅ Backup automático de estructura
 - ✅ Reparación automática de problemas menores
 - ✅ Reportes detallados con métricas
-
-### 3. Scripts Legacy (Compatibilidad)
-
-Mantenidos para compatibilidad con versiones anteriores:
-
-- `migrate_database.py`: Migración básica para BD nuevas
-- `migrate_existing_database.py`: Actualización de BD existentes
-- `update_database_structure.py`: Actualizaciones específicas
 
 ## 📥 Guía de Instalación
 
@@ -385,16 +382,16 @@ psql httpfileserver -c "VACUUM ANALYZE;"
 
 ```sql
 -- Tamaño de tablas
-SELECT 
+SELECT
     schemaname,
     tablename,
     pg_size_pretty(pg_total_relation_size(schemaname||'.'||tablename)) as size
-FROM pg_tables 
+FROM pg_tables
 WHERE schemaname = 'public'
 ORDER BY pg_total_relation_size(schemaname||'.'||tablename) DESC;
 
 -- Estadísticas de actividad
-SELECT 
+SELECT
     relname,
     n_tup_ins as inserts,
     n_tup_upd as updates,
@@ -404,7 +401,7 @@ SELECT
 FROM pg_stat_user_tables;
 
 -- Uso de índices
-SELECT 
+SELECT
     indexrelname,
     idx_tup_read,
     idx_tup_fetch
@@ -428,22 +425,6 @@ python scripts/database_validator.py --backup
 python scripts/unified_migration.py
 python scripts/database_validator.py --validate --report
 ```
-
-## 📞 Soporte
-
-### Contacto
-
-- **GitHub Issues**: [HTTPFileServer Issues](https://github.com/CarlosUriass/HTTPFileServer/issues)
-- **Documentación**: Ver `DATABASE_INTEGRATION_GUIDE.md`
-- **Wiki**: [Project Wiki](https://github.com/CarlosUriass/HTTPFileServer/wiki)
-
-### Información de Versión
-
-- **Versión de Migración**: 1.0.0
-- **Compatibilidad**: PostgreSQL 12+
-- **Última Actualización**: 2025-09-11
-
----
 
 **💡 Tip**: Siempre ejecuta `database_validator.py --backup` antes de hacer cambios importantes en producción.
 
