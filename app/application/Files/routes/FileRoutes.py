@@ -16,7 +16,22 @@ async def list_files_and_folders(
     username: str = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    """Endpoint unificado para listar archivos Y carpetas."""
+    """
+    Endpoint unificado para listar archivos y carpetas.
+    
+    Proporciona una vista completa del contenido de un directorio,
+    combinando tanto archivos como carpetas en una sola respuesta.
+    Útil para interfaces de usuario que necesitan mostrar todo el
+    contenido de una carpeta de manera unificada.
+    
+    Args:
+        request: Objeto con la ruta del directorio a listar
+        username: Usuario autenticado obtenido del token JWT
+        db: Sesión de base de datos para consultas
+        
+    Returns:
+        Dict con listas separadas de archivos y carpetas con metadatos
+    """
     files = await files_controller.listFiles(username, request.path)
     folders = await files_controller.listFolders(username, request.path, db)
     return {"files": files["files"], "folders": folders}
@@ -27,6 +42,21 @@ async def upload_file(
     path: str = Form(""),
     username: str = Depends(get_current_user)
 ):
+    """
+    Endpoint para subida simple de archivos a un directorio específico.
+    
+    Permite subir archivos a un directorio existente del usuario
+    sin crear estructura de carpetas adicional. Ideal para subidas
+    directas a carpetas ya existentes en el sistema.
+    
+    Args:
+        file: Archivo a subir desde el formulario HTTP
+        path: Ruta del directorio destino dentro del espacio del usuario
+        username: Usuario autenticado obtenido del token JWT
+        
+    Returns:
+        Dict con información del archivo subido y su ubicación final
+    """
     return await files_controller.upload(file, username, path)
 
 @router.post("/upload-with-path")
@@ -58,6 +88,24 @@ async def download_file_get(
     path: str = Query(""), 
     username: str = Depends(get_current_user)
 ):
+    """
+    Endpoint para descarga de archivos del sistema.
+    
+    Permite descargar archivos almacenados en el directorio del usuario,
+    devolviendo el archivo como respuesta HTTP para descarga directa
+    en el navegador o aplicación cliente.
+    
+    Args:
+        filename: Nombre del archivo a descargar
+        path: Ruta del directorio donde se encuentra el archivo (query param)
+        username: Usuario autenticado obtenido del token JWT
+        
+    Returns:
+        FileResponse: Archivo para descarga directa
+        
+    Raises:
+        HTTPException 404: Si el archivo no existe o no es accesible
+    """
     return await files_controller.download(filename, username, path)
 
 @router.post("/delete") 
@@ -66,6 +114,21 @@ async def delete_file(
     username: str = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
+    """
+    Endpoint para eliminación de archivos del sistema.
+    
+    Elimina físicamente el archivo del sistema de archivos y
+    marca el registro en la base de datos como eliminado (soft delete).
+    Esta operación es irreversible a nivel de archivo físico.
+    
+    Args:
+        request: Objeto con nombre del archivo y ruta a eliminar
+        username: Usuario autenticado obtenido del token JWT
+        db: Sesión de base de datos para transacciones
+        
+    Returns:
+        Dict con el resultado de la operación de eliminación
+    """
     return await files_controller.removeFile(username, request.filename, request.path, db)
 
 @router.patch("/rename")
@@ -116,6 +179,21 @@ async def create_folder(
     username: str = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
+    """
+    Endpoint para creación de nuevas carpetas.
+    
+    Crea una nueva carpeta tanto en el sistema de archivos como
+    en la base de datos con metadatos adicionales como color
+    personalizado para la interfaz de usuario.
+    
+    Args:
+        request: Objeto con nombre, ruta y color de la nueva carpeta
+        username: Usuario autenticado obtenido del token JWT
+        db: Sesión de base de datos para transacciones
+        
+    Returns:
+        Dict con el resultado de la creación y detalles de la carpeta
+    """
 
     return await files_controller.createFolder(username, request.folder_name, request.path, db, request.color)
 
@@ -125,6 +203,21 @@ async def rename_folder(
     username: str = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
+    """
+    Endpoint para renombrado de carpetas existentes.
+    
+    Cambia el nombre de una carpeta actualizando tanto la estructura
+    física del sistema de archivos como los registros en la base de
+    datos, manteniendo la integridad de la jerarquía.
+    
+    Args:
+        request: Objeto con nombre actual, nuevo nombre y ruta de la carpeta
+        username: Usuario autenticado obtenido del token JWT
+        db: Sesión de base de datos para transacciones
+        
+    Returns:
+        Dict con el resultado de la operación de renombrado
+    """
     return await files_controller.renameFolder(username, request.folder_name, request.new_name, request.path, db)
 
 @router.post("/folders/delete")
@@ -133,4 +226,19 @@ async def delete_folder(
     username: str = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
+    """
+    Endpoint para eliminación de carpetas y su contenido.
+    
+    Elimina físicamente la carpeta y todo su contenido del sistema
+    de archivos, y marca los registros en la base de datos como
+    eliminados (soft delete). Esta operación es irreversible.
+    
+    Args:
+        request: Objeto con nombre y ruta de la carpeta a eliminar
+        username: Usuario autenticado obtenido del token JWT
+        db: Sesión de base de datos para transacciones
+        
+    Returns:
+        Dict con el resultado de la operación de eliminación
+    """
     return await files_controller.deleteFolder(username, request.folder_name, request.path, db)

@@ -10,12 +10,44 @@ from app.infraestructure.database.repositories.userRepository import UserReposit
 from typing import Optional
 
 class FileService:
+    """
+    Servicio principal para la gestión de archivos y carpetas.
+    
+    Este servicio maneja todas las operaciones relacionadas con archivos y carpetas,
+    integrando tanto el sistema de archivos físico como la base de datos para
+    mantener metadatos, jerarquías y seguimiento de cambios.
+    
+    Características principales:
+    - Subida de archivos con estructura de carpetas automática
+    - Gestión de metadatos en base de datos
+    - Operaciones CRUD completas para archivos y carpetas
+    - Soft delete para preservación de datos
+    - Validaciones de seguridad contra path traversal
+    """
+    
     def __init__(self, upload_dir: str):
+        """
+        Inicializa el servicio de archivos con el directorio base de subida.
+        
+        Args:
+            upload_dir: Ruta del directorio donde se almacenarán todos los archivos de usuarios
+        """
         self.upload_dir = upload_dir
         os.makedirs(self.upload_dir, exist_ok=True)
     
     def _get_repositories(self, db: Session):
-        """Helper method to get repository instances"""
+        """
+        Método auxiliar para obtener instancias de los repositorios de base de datos.
+        
+        Este método centraliza la creación de repositorios para garantizar
+        consistencia en el acceso a datos a través de todo el servicio.
+        
+        Args:
+            db: Sesión activa de base de datos
+            
+        Returns:
+            Tupla con (FolderRepository, FileRepository, UserRepository)
+        """
         return (
             FolderRepository(db),
             FileRepository(db), 
@@ -23,12 +55,39 @@ class FileService:
         )
 
     def ensure_user_dir(self, username: str, path: str = ""):
+        """
+        Garantiza que existe el directorio del usuario y crea la estructura de carpetas necesaria.
+        
+        Esta función es fundamental para mantener la organización de archivos por usuario
+        y crear automáticamente cualquier subcarpeta especificada en el path.
+        
+        Args:
+            username: Nombre del usuario propietario del directorio
+            path: Ruta relativa dentro del directorio del usuario (opcional)
+            
+        Returns:
+            str: Ruta completa del directorio asegurado
+        """
         user_dir = os.path.join(self.upload_dir, username, path)
         os.makedirs(user_dir, exist_ok=True)
         return user_dir
 
     # ------------------- ARCHIVOS -------------------
     def upload_file(self, file: UploadFile, user_dir: str):
+        """
+        Sube un archivo simple al directorio especificado del usuario.
+        
+        Esta función maneja la subida básica de archivos sin integración
+        con base de datos ni creación automática de estructura de carpetas.
+        Ideal para subidas simples donde no se requiere seguimiento de metadatos.
+        
+        Args:
+            file: Objeto UploadFile de FastAPI con el archivo a subir
+            user_dir: Directorio de destino donde guardar el archivo
+            
+        Returns:
+            Dict con el nombre del archivo y estado de la operación
+        """
         file_path = os.path.join(user_dir, file.filename)
         with open(file_path, "wb") as buffer:
             shutil.copyfileobj(file.file, buffer)
@@ -37,16 +96,20 @@ class FileService:
     def upload_file_with_path(self, file: UploadFile, username: str, full_path: str, db: Session):
         """
         Sube un archivo con la ruta completa especificada, creando directorios si es necesario.
-        Integra con la base de datos para registrar carpetas y archivos.
+        
+        Esta función permite subir archivos especificando una ruta completa con
+        subcarpetas, creando automáticamente toda la estructura de directorios
+        necesaria tanto en el sistema de archivos como en la base de datos.
+        Mantiene la jerarquía de carpetas y registra todos los metadatos.
         
         Args:
-            file: El archivo a subir
-            username: El nombre del usuario
-            full_path: La ruta completa incluyendo subcarpetas (ej: "proyectos/mi-proyecto/src/components/codigo.js")
-            db: Sesión de base de datos
+            file: Objeto UploadFile con el archivo a subir
+            username: Nombre del usuario propietario del archivo
+            full_path: Ruta completa con subcarpetas (ej: "proyectos/mi-proyecto/archivo.js")
+            db: Sesión activa de base de datos para transacciones
         
         Returns:
-            Dict con información del archivo subido
+            Dict con información detallada del archivo subido y su ubicación
         """
         folder_repo, file_repo, user_repo = self._get_repositories(db)
         
@@ -132,6 +195,20 @@ class FileService:
         }
 
     def download_file(self, filename: str, user_dir: str):
+        """
+        Descarga un archivo específico del directorio del usuario.
+        
+        Esta función maneja la descarga de archivos individuales,
+        retornando el archivo como una respuesta HTTP con el tipo
+        MIME apropiado para la descarga directa por el navegador.
+        
+        Args:
+            filename: Nombre del archivo a descargar
+            user_dir: Directorio del usuario donde se encuentra el archivo
+            
+        Returns:
+            FileResponse para descarga directa o dict con error si no existe
+        """
         file_path = os.path.join(user_dir, filename)
         if os.path.exists(file_path):
             return FileResponse(path=file_path, filename=filename, media_type="application/octet-stream")
@@ -139,14 +216,19 @@ class FileService:
 
     def list_archives(self, user_dir: str, extension: str = None):
         """
-        Lista los archivos de un directorio con sus metadatos.
+        Lista todos los archivos de un directorio con metadatos completos.
+        
+        Esta función escanea el directorio especificado y retorna información
+        detallada de cada archivo, incluyendo tamaño, fechas de modificación,
+        extensión y formato human-readable del tamaño. Los archivos se ordenan
+        por fecha de modificación (más recientes primero).
         
         Args:
-            user_dir: Directorio del usuario
-            extension: Filtro por extensión (opcional)
+            user_dir: Directorio del usuario a escanear
+            extension: Filtro por extensión específica (opcional, ej: ".pdf")
             
         Returns:
-            Dict con lista de archivos y sus metadatos
+            Dict con lista de archivos y sus metadatos completos
         """
         import time
         from datetime import datetime
@@ -176,7 +258,17 @@ class FileService:
 
     def _format_file_size(self, size_bytes):
         """
-        Convierte bytes a formato human-readable.
+        Convierte el tamaño de un archivo de bytes a formato legible para humanos.
+        
+        Formatea el tamaño del archivo utilizando las unidades apropiadas
+        (B, KB, MB, GB, TB) con precisión de 1 decimal para facilitar
+        la lectura y comprensión del tamaño real del archivo.
+        
+        Args:
+            size_bytes: Tamaño del archivo en bytes
+            
+        Returns:
+            String con el tamaño formateado (ej: "1.2 MB", "500.0 KB")
         """
         if size_bytes == 0:
             return "0 B"
@@ -193,12 +285,17 @@ class FileService:
         """
         Obtiene la estructura completa de directorios y archivos del usuario.
         
+        Esta función construye una representación jerárquica completa del
+        sistema de archivos del usuario, incluyendo tanto archivos como
+        carpetas, organizados en una estructura de árbol que respeta
+        la jerarquía de directorios del sistema de archivos.
+        
         Args:
-            username: El nombre del usuario
-            base_path: Ruta base desde donde empezar (opcional)
+            username: Nombre del usuario propietario del directorio
+            base_path: Ruta base relativa desde donde comenzar el escaneo (opcional)
             
         Returns:
-            Dict con la estructura jerárquica de archivos y carpetas
+            Dict con la estructura jerárquica completa de archivos y carpetas
         """
         user_dir = os.path.join(self.upload_dir, username, base_path)
         
@@ -241,14 +338,18 @@ class FileService:
     def remove_file(self, filepath: str, db: Session):
         """
         Elimina un archivo del sistema de archivos y la base de datos.
-        Realiza soft delete en la base de datos.
+        
+        Realiza la eliminación física del archivo del disco y ejecuta
+        un soft delete en la base de datos marcando el archivo como
+        eliminado sin perder los metadatos históricos. Esta operación
+        es irreversible a nivel de sistema de archivos.
         
         Args:
-            filepath: Ruta completa del archivo a eliminar
-            db: Sesión de base de datos
+            filepath: Ruta completa del archivo a eliminar del sistema
+            db: Sesión activa de base de datos para transacciones
             
         Returns:
-            Dict con el resultado de la operación
+            Dict con el resultado de la operación y estado de eliminación
         """
         folder_repo, file_repo, user_repo = self._get_repositories(db)
         
@@ -300,16 +401,20 @@ class FileService:
     def rename_file(self, user_dir: str, filename: str, new_name: str, db: Session):
         """
         Renombra un archivo en el directorio del usuario.
-        Actualiza tanto el sistema de archivos como la base de datos.
+        
+        Realiza el cambio de nombre tanto en el sistema de archivos físico
+        como en los registros de la base de datos, garantizando la consistencia
+        entre ambos sistemas. Incluye validaciones para evitar conflictos
+        y sobrescritura de archivos existentes.
         
         Args:
-            user_dir: Directorio del usuario
-            filename: Nombre actual del archivo
-            new_name: Nuevo nombre para el archivo
-            db: Sesión de base de datos
+            user_dir: Directorio base del usuario donde se encuentra el archivo
+            filename: Nombre actual del archivo a renombrar
+            new_name: Nuevo nombre que se asignará al archivo
+            db: Sesión activa de base de datos para transacciones
             
         Returns:
-            Dict con el resultado de la operación
+            Dict con el resultado de la operación y detalles del cambio
         """
         folder_repo, file_repo, user_repo = self._get_repositories(db)
         old_path = os.path.join(user_dir, filename)
@@ -368,6 +473,20 @@ class FileService:
     def create_folder(self, user_dir: str, folder_name: str, db: Session, color: str = ""):
         """
         Crea una nueva carpeta tanto en el sistema de archivos como en la base de datos.
+        
+        Esta función crea un directorio físico en el sistema de archivos y
+        registra la carpeta en la base de datos con metadatos adicionales
+        como color personalizado para la interfaz de usuario. Maneja la
+        jerarquía de carpetas y asociaciones con usuarios.
+        
+        Args:
+            user_dir: Directorio base del usuario donde crear la carpeta
+            folder_name: Nombre de la nueva carpeta a crear
+            db: Sesión activa de base de datos para transacciones
+            color: Color personalizado para la carpeta en la interfaz (opcional)
+            
+        Returns:
+            Dict con el resultado de la operación y detalles de la carpeta creada
         """
         folder_repo, file_repo, user_repo = self._get_repositories(db)
         folder_path = os.path.join(user_dir, folder_name)
@@ -422,7 +541,20 @@ class FileService:
 
     def list_folders(self, user_dir: str, db: Session, username: str = None):
         """
-        Lista las carpetas de un directorio con sus colores desde la base de datos.
+        Lista las carpetas de un directorio con sus colores y metadatos desde la base de datos.
+        
+        Obtiene todas las carpetas del directorio especificado y las enriquece
+        con información adicional almacenada en la base de datos como colores
+        personalizados, fechas de creación y otros metadatos asociados a
+        cada carpeta.
+        
+        Args:
+            user_dir: Directorio del usuario a escanear
+            db: Sesión activa de base de datos para consultas
+            username: Nombre del usuario (se extrae automáticamente si no se proporciona)
+            
+        Returns:
+            Dict con lista de carpetas y sus metadatos completos
         """
         folder_repo, file_repo, user_repo = self._get_repositories(db)
         
@@ -476,6 +608,20 @@ class FileService:
     def rename_folder(self, user_dir: str, folder_name: str, new_name: str, db: Session):
         """
         Renombra una carpeta tanto en el sistema de archivos como en la base de datos.
+        
+        Realiza el cambio de nombre de una carpeta actualizando tanto la
+        estructura física del sistema de archivos como los registros en la
+        base de datos. Incluye validaciones para evitar conflictos y
+        mantener la integridad de la jerarquía de carpetas.
+        
+        Args:
+            user_dir: Directorio base del usuario donde se encuentra la carpeta
+            folder_name: Nombre actual de la carpeta a renombrar
+            new_name: Nuevo nombre que se asignará a la carpeta
+            db: Sesión activa de base de datos para transacciones
+            
+        Returns:
+            Dict con el resultado de la operación y detalles del cambio
         """
         folder_repo, file_repo, user_repo = self._get_repositories(db)
         old_path = os.path.join(user_dir, folder_name)
@@ -514,7 +660,20 @@ class FileService:
     
     def delete_folder(self, user_dir: str, folder_name: str, db: Session):
         """
-        Elimina una carpeta tanto del sistema de archivos como de la base de datos (soft delete).
+        Elimina una carpeta tanto del sistema de archivos como de la base de datos.
+        
+        Realiza una eliminación física de la carpeta y todo su contenido
+        del sistema de archivos, y ejecuta un soft delete en la base de datos
+        para mantener registros históricos. Esta operación es irreversible
+        para el contenido físico de la carpeta.
+        
+        Args:
+            user_dir: Directorio base del usuario donde se encuentra la carpeta
+            folder_name: Nombre de la carpeta a eliminar
+            db: Sesión activa de base de datos para transacciones
+            
+        Returns:
+            Dict con el resultado de la operación y estado de eliminación
         """
         folder_repo, file_repo, user_repo = self._get_repositories(db)
         folder_path = os.path.join(user_dir, folder_name)

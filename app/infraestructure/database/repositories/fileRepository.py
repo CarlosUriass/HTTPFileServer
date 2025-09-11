@@ -7,6 +7,15 @@ from typing import List, Optional
 import os
 
 class FileRepository:
+    """
+    Repositorio para la gestión de datos de archivos en la base de datos.
+    
+    Esta clase maneja todas las operaciones de acceso a datos relacionadas
+    con archivos, incluyendo registro, consultas, actualizaciones y
+    eliminaciones lógicas. Mantiene la integridad referencial con
+    usuarios y carpetas.
+    """
+    
     def __init__(self, db: Session):
         self.db = db
 
@@ -14,7 +23,24 @@ class FileRepository:
                    relative_path: str, size_bytes: int, folder_id: Optional[int] = None, 
                    mime_type: Optional[str] = None) -> FileModel:
         """
-        Registra un nuevo archivo en la base de datos.
+        Registra un nuevo archivo en la base de datos con metadatos completos.
+        
+        Crea un registro completo del archivo incluyendo información de usuario,
+        ubicación, tamaño, tipo MIME y relación con carpetas. Extrae
+        automáticamente la extensión del archivo y asigna timestamps.
+        
+        Args:
+            user_id: ID del usuario propietario del archivo
+            name: Nombre final del archivo en el sistema
+            original_name: Nombre original del archivo subido
+            full_path: Ruta completa física del archivo en el servidor
+            relative_path: Ruta relativa dentro del directorio del usuario
+            size_bytes: Tamaño del archivo en bytes
+            folder_id: ID de la carpeta contenedora (opcional)
+            mime_type: Tipo MIME del archivo (opcional)
+            
+        Returns:
+            FileModel del archivo recién registrado con ID asignado
         """
         # Extraer la extensión del archivo
         extension = os.path.splitext(name)[1].lower() if '.' in name else None
@@ -41,7 +67,18 @@ class FileRepository:
 
     def get_file_by_path(self, user_id: int, relative_path: str) -> Optional[FileModel]:
         """
-        Obtiene un archivo por su ruta relativa.
+        Obtiene un archivo por su ruta relativa dentro del directorio del usuario.
+        
+        Busca un archivo específico utilizando la combinación de usuario y
+        ruta relativa, considerando solo archivos activos (no eliminados).
+        Útil para operaciones de descarga y verificación de existencia.
+        
+        Args:
+            user_id: ID del usuario propietario del archivo
+            relative_path: Ruta relativa del archivo dentro del directorio del usuario
+            
+        Returns:
+            FileModel si el archivo existe y está activo, None en caso contrario
         """
         return self.db.query(FileModel).filter(
             and_(
@@ -53,7 +90,18 @@ class FileRepository:
 
     def get_file_by_id(self, file_id: int, user_id: int) -> Optional[FileModel]:
         """
-        Obtiene un archivo por su ID, verificando que pertenezca al usuario.
+        Obtiene un archivo por su ID verificando pertenencia al usuario.
+        
+        Busca un archivo específico por su identificador único,
+        validando que pertenezca al usuario solicitante y que
+        esté activo en el sistema.
+        
+        Args:
+            file_id: Identificador único del archivo
+            user_id: ID del usuario para verificar propiedad
+            
+        Returns:
+            FileModel si el archivo existe y pertenece al usuario, None en caso contrario
         """
         return self.db.query(FileModel).filter(
             and_(
@@ -65,8 +113,18 @@ class FileRepository:
 
     def get_files_by_folder(self, user_id: int, folder_id: Optional[int] = None) -> List[FileModel]:
         """
-        Obtiene todos los archivos de una carpeta.
-        Si folder_id es None, obtiene los archivos en la raíz.
+        Obtiene todos los archivos activos de una carpeta específica.
+        
+        Retorna una lista de archivos contenidos en la carpeta especificada.
+        Si folder_id es None, obtiene los archivos ubicados en la raíz
+        del directorio del usuario (sin carpeta padre).
+        
+        Args:
+            user_id: ID del usuario propietario de los archivos
+            folder_id: ID de la carpeta contenedora (None para archivos en raíz)
+            
+        Returns:
+            Lista de FileModel con todos los archivos activos de la carpeta
         """
         return self.db.query(FileModel).filter(
             and_(

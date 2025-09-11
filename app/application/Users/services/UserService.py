@@ -8,11 +8,36 @@ from app.infraestructure.database.repositories.userRepository import UserReposit
 from app.core.settings import settings
 
 class UsersService:
+    """
+    Servicio de gestión de usuarios del sistema.
+    
+    Esta clase maneja todas las operaciones relacionadas con la autenticación
+    y registro de usuarios, incluyendo validación de credenciales, encriptación
+    de contraseñas, generación de tokens JWT y gestión de sesiones de usuario.
+    Actúa como capa de lógica de negocio entre los controladores y el repositorio.
+    """
+    
     def __init__(self):
         self.db = SessionLocal()
         self.repository = UserRepository(self.db)
 
     def login(self, loginDTO: LoginDTO) -> LoginResponseDTO:
+        """
+        Autentica a un usuario y genera un token de acceso JWT.
+        
+        Valida las credenciales del usuario verificando el email y la contraseña
+        encriptada, actualiza la fecha del último login y genera un token JWT
+        con información del usuario para mantener la sesión autenticada.
+        
+        Args:
+            loginDTO: Objeto con las credenciales del usuario (email y contraseña)
+            
+        Returns:
+            LoginResponseDTO: Objeto con el token de acceso JWT generado
+            
+        Raises:
+            HTTPException: Si el usuario no existe o las credenciales son incorrectas
+        """
         # 1. Buscar usuario por email
         user = self.repository.get_by_email(loginDTO.email)
         if not user:
@@ -47,6 +72,23 @@ class UsersService:
         return LoginResponseDTO(access_token=token)
 
     def register(self, registerDTO: RegisterDTO):
+        """
+        Registra un nuevo usuario en el sistema.
+        
+        Crea una nueva cuenta de usuario validando que el email y username
+        sean únicos, encripta la contraseña utilizando bcrypt y almacena
+        la información del usuario en la base de datos. Incluye validaciones
+        para evitar duplicados y garantizar la seguridad de las contraseñas.
+        
+        Args:
+            registerDTO: Objeto con los datos del nuevo usuario (username, email, password)
+            
+        Returns:
+            Dict con la información básica del usuario creado (id, username, email)
+            
+        Raises:
+            HTTPException: Si el email o username ya están en uso
+        """
         # 1. Verificar si el email ya existe
         if self.repository.get_by_email(registerDTO.email):
             raise HTTPException(
