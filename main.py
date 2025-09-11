@@ -12,11 +12,12 @@ container = Container()
 # -- Activar CORS para toda la red local --
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=["*"],      
+    allow_credentials=True,     
+    allow_methods=["*"],        
+    allow_headers=["*"],       
 )
+
 
 # -- Incluir router --
 app.include_router(files_router, prefix="/files", tags=["Files"])

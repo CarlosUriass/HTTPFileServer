@@ -33,11 +33,11 @@ class UsersService:
             )
 
         # 3. Actualizar último login
-        self.repository.update_last_login(user.id)
+        self.repository.update_last_login(user.user_id)
 
         # 4. Generar JWT
         payload = {
-            "sub": str(user.id),
+            "sub": str(user.user_id),
             "username": user.username,
             "exp": datetime.utcnow() + timedelta(minutes=settings.JWT_EXPIRATION_MINUTES),
         }
@@ -75,7 +75,7 @@ class UsersService:
         )
 
         return {
-            "id": user.id,
+            "id": user.user_id,
             "username": user.username,
             "email": user.email
         }

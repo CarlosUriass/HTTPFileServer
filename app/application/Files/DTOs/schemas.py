@@ -10,6 +10,7 @@ class ListRequest(BaseRequest):
 
 class CreateFolderRequest(BaseRequest):
     folder_name: str
+    color: Optional[str] = "blue"
 
 class RenameFolderRequest(BaseRequest):
     folder_name: str
@@ -21,3 +22,11 @@ class DeleteFolderRequest(BaseRequest):
 # --- Archivos ---
 class DeleteFileRequest(BaseRequest):
     filename: str
+
+class RenameFileRequest(BaseRequest):
+    filename: str
+    new_name: str
+
+class UploadFileWithPathRequest(BaseModel):
+    """Schema para subida de archivos con ruta completa"""
+    pass  # Los datos vienen via FormData: file y path
