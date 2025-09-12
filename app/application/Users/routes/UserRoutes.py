@@ -48,3 +48,5 @@ async def register(registerDTO: RegisterDTO):
     Raises:
         HTTPException 409: Si el email o username ya están en uso
     """
+
+    return await users_controller.register(registerDTO)

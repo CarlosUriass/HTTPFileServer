@@ -496,7 +496,9 @@ class FileService:
             os.makedirs(folder_path, exist_ok=True)
             
             # Obtener información del usuario desde la ruta
-            username = os.path.basename(os.path.dirname(user_dir)) if user_dir.endswith('/') else os.path.basename(user_dir)
+            base_user_dir = self.upload_dir  
+            relative_path = os.path.relpath(user_dir, base_user_dir) 
+            username = relative_path.split(os.sep)[0]
             
             # Obtener el usuario de la base de datos
             user = user_repo.get_user_by_username(username)
